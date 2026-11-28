@@ -1,6 +1,6 @@
 {
-  "name": "新店売場作成アプリ",
-  "short_name": "新店売場作成",
+  "name": "商品仕分補助アプリ",
+  "short_name": "商品仕分補助アプリ",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
