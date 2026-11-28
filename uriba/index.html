@@ -17,13 +17,13 @@ header{padding:22px 16px 14px;text-align:center}h1{font-size:23px;letter-spacing
 main{max-width:560px;margin:0 auto;padding:0 14px 30px}.panel{display:none}.panel.active{display:block}
 .scan-card,.result-card,.map-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 3px 14px #2b20100a}
 .instruction{text-align:center;font-size:13px;color:var(--muted);margin:0 0 12px}
-#interactive{width:100%;height:270px;max-height:48vh;background:#171717;position:relative;overflow:hidden;border-radius:12px;border:2px solid #d6d0c9}#video{width:100%;height:100%;object-fit:cover}
-.scan-guide{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:84%;height:38%;border:2px dashed #ffffffc9;border-radius:7px;pointer-events:none}.scan-line{position:absolute;top:50%;left:10%;width:80%;height:2px;background:#e84a4a99;pointer-events:none}#interactive.scan-success{border-color:#538c64;box-shadow:0 0 0 3px #5386440}
+#interactive{width:100%;height:300px;max-height:52vh;background:#171717;position:relative;overflow:hidden;border-radius:12px;border:2px solid #d6d0c9;touch-action:manipulation}#video{width:100%;height:100%;object-fit:cover;touch-action:manipulation}
+.scan-guide{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:88%;height:42%;border:2px dashed #ffffffd9;border-radius:7px;pointer-events:none}.scan-line{position:absolute;top:50%;left:7%;width:86%;height:2px;background:#e84a4a99;pointer-events:none}.focus-hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-size:12px;text-shadow:0 1px 4px #000;pointer-events:none}#interactive.focused:after{content:"";position:absolute;width:72px;height:72px;left:var(--focus-x,50%);top:var(--focus-y,50%);transform:translate(-50%,-50%);border:2px solid #ffe08a;border-radius:8px;pointer-events:none}#interactive.scan-success{border-color:#538c64;box-shadow:0 0 0 3px #5386440}
 .manual,.keypad,.key,#manualSearchBtn{touch-action:manipulation}
 .manual input{width:100%;padding:14px 12px;border:1px solid var(--line);border-radius:10px;font-size:20px;letter-spacing:.08em;background:#fff;text-align:center}
 .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.key{border:1px solid var(--line);background:#fff;border-radius:11px;padding:14px 8px;font-size:22px;font-weight:700;color:var(--ink);box-shadow:0 2px 0 #e7e1da}.key:active{background:#eee8e1;transform:translateY(1px)}.key.clear{font-size:15px;background:#f4e9e4;color:#8b4032;border-color:#e8d1c8}.key.delete{font-size:18px;background:#f3f1ee}
 .primary{width:100%;border:0;background:var(--accent);color:#fff;padding:14px 17px;border-radius:10px;font-weight:700;font-size:16px;margin-top:12px}.primary:active{background:var(--accent-dark)}
-.status{font-size:12px;color:var(--muted);text-align:center;min-height:18px;margin:10px 0 0}
+.status{font-size:12px;color:var(--muted);text-align:center;min-height:18px;margin:10px 0 8px}.scan-actions{display:flex;justify-content:flex-end;gap:10px}.scan-action{min-width:112px;border:1px solid var(--line);border-radius:11px;padding:12px 18px;font-size:15px;font-weight:750;touch-action:manipulation}.scan-clear{background:#f4e9e4;color:#8b4032;border-color:#e8d1c8}.scan-capture{background:var(--accent);color:#fff;border-color:var(--accent)}.scan-action:disabled{opacity:.5}
 .result-card{margin-top:14px;min-height:124px;scroll-margin-top:14px}.result-empty{text-align:center;color:var(--muted);font-size:14px;padding:24px 6px}.product-name{font-size:17px;line-height:1.55;font-weight:750;overflow-wrap:anywhere}.jan{font-size:12px;color:var(--muted);margin-top:8px}.floor-title{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.05em;margin-top:14px}.floor-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.floor-chip{display:inline-flex;align-items:center;justify-content:center;min-width:56px;padding:9px 14px;background:#f1e8df;color:#5b412f;border:1px solid #e6d5c6;border-radius:10px;font-size:20px;font-weight:800}.notfound{color:#a33d36;font-weight:700;text-align:center;padding:18px 4px}
 .map-card{padding:12px}.map-note{font-size:13px;color:var(--muted);line-height:1.65;margin:0 0 12px}#mapFrame{width:100%;height:70vh;min-height:440px;border:1px solid var(--line);border-radius:10px;background:#f3f0ec}.map-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.secondary{border:1px solid var(--line);background:#fff;color:var(--ink);padding:11px 14px;border-radius:10px;font-weight:650;text-decoration:none}#mapStatus{font-size:12px;color:var(--muted);margin-top:10px}
 footer{text-align:center;font-size:11px;color:#999189;padding:16px 10px 24px}
@@ -41,8 +41,9 @@ footer{text-align:center;font-size:11px;color:#999189;padding:16px 10px 24px}
 <section class="panel active" id="scanPanel">
 <div class="scan-card">
 <p class="instruction">バーコードを白い枠内に合わせてください</p>
-<div id="interactive"><video id="video" playsinline muted></video><div class="scan-guide"></div><div class="scan-line"></div></div>
+<div id="interactive"><video id="video" playsinline muted autoplay></video><div class="scan-guide"></div><div class="scan-line"></div><div class="focus-hint">バーコードを枠内に合わせ、画面をタップしてピント調整</div></div>
 <p class="status" id="loadStatus">商品データを読み込み中...</p>
+<div class="scan-actions"><button class="scan-action scan-clear" id="scanClearBtn" type="button">クリア</button><button class="scan-action scan-capture" id="scanCaptureBtn" type="button">撮影</button></div>
 </div>
 <div class="result-card" id="scanResult"><div class="result-empty">バーコードを読み取ってください</div></div>
 </section>
@@ -70,7 +71,7 @@ footer{text-align:center;font-size:11px;color:#999189;padding:16px 10px 24px}
 </main>
 <footer>新店売場作成アプリ</footer>
 <script>
-let products={};let loaded=false;let isPaused=false;let mapObjectUrl=null;let scannerActive=false;
+let products={};let loaded=false;let mapObjectUrl=null;let scannerActive=false;let cameraStream=null;let captureBusy=false;
 const video=document.getElementById('video'),cameraBox=document.getElementById('interactive'),loadStatus=document.getElementById('loadStatus');
 const scanResult=document.getElementById('scanResult'),manualResult=document.getElementById('manualResult');
 fetch('./products.json').then(r=>{if(!r.ok)throw new Error('商品データを読み込めません');return r.json()}).then(d=>{products=d;loaded=true;loadStatus.textContent='商品データ '+Object.keys(products).length.toLocaleString()+'件 読み込み完了'}).catch(e=>{loadStatus.textContent='データ読込エラー：ページを再読み込みしてください';console.error(e)});
@@ -88,18 +89,77 @@ function displayProduct(value,target){
  (item.salesFloorNos||[]).forEach(no=>{const chip=document.createElement('span');chip.className='floor-chip';chip.textContent=no;floors.appendChild(chip)});
  target.replaceChildren(name,janLine,title,floors);scrollToResult(target);
 }
-function stopScanner(){if(window.codeReader){try{codeReader.reset()}catch(e){console.warn(e)}}scannerActive=false;isPaused=false;video.pause();video.srcObject=null}
-function startScanner(){
- if(scannerActive||!window.ZXing||!document.getElementById('scanPanel').classList.contains('active'))return;
- scannerActive=true;
- codeReader.decodeFromConstraints({video:{facingMode:{ideal:'environment'}}},'video',(scan,err)=>{
-  if(scan&&!isPaused&&document.getElementById('scanPanel').classList.contains('active')){
-   isPaused=true;video.pause();cameraBox.classList.add('scan-success');displayProduct(scan.text,scanResult);
-   setTimeout(()=>{if(document.getElementById('scanPanel').classList.contains('active')){video.play().catch(()=>{});cameraBox.classList.remove('scan-success');isPaused=false}else stopScanner()},1800);
-  }
- }).catch(e=>{scannerActive=false;loadStatus.textContent='カメラを起動できません。Safariのカメラ許可を確認してください。';console.error(e)});
+function stopScanner(){
+ scannerActive=false;captureBusy=false;
+ if(cameraStream){cameraStream.getTracks().forEach(track=>track.stop());cameraStream=null}
+ video.pause();video.srcObject=null;
 }
-const hints=new Map();if(window.ZXing){hints.set(ZXing.DecodeHintType.TRY_HARDER,true);window.codeReader=new ZXing.BrowserMultiFormatReader(hints);codeReader.timeBetweenDecodingAttempts=180}
+async function startScanner(){
+ if(scannerActive||!document.getElementById('scanPanel').classList.contains('active'))return;
+ if(!navigator.mediaDevices?.getUserMedia){loadStatus.textContent='このブラウザではカメラを利用できません。';return}
+ scannerActive=true;loadStatus.textContent='カメラを起動しています...';
+ try{
+  cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30,max:30}}});
+  if(!document.getElementById('scanPanel').classList.contains('active')){stopScanner();return}
+  video.srcObject=cameraStream;await video.play();
+  const track=cameraStream.getVideoTracks()[0];
+  if(track?.applyConstraints){
+   try{
+    const caps=track.getCapabilities?track.getCapabilities():{};
+    const advanced={};
+    if(caps.focusMode?.includes('continuous'))advanced.focusMode='continuous';
+    if(caps.exposureMode?.includes('continuous'))advanced.exposureMode='continuous';
+    if(caps.whiteBalanceMode?.includes('continuous'))advanced.whiteBalanceMode='continuous';
+    if(Object.keys(advanced).length)await track.applyConstraints({advanced:[advanced]});
+   }catch(e){console.debug('カメラ自動調整は端末側に委ねます',e)}
+  }
+  loadStatus.textContent='商品データ '+Object.keys(products).length.toLocaleString()+'件 読み込み完了';
+ }catch(e){
+  scannerActive=false;loadStatus.textContent='カメラを起動できません。Safariのカメラ許可を確認してください。';console.error(e);
+ }
+}
+async function focusCamera(event){
+ if(!cameraStream)return;
+ const rect=cameraBox.getBoundingClientRect();
+ const x=Math.max(0,Math.min(100,(event.clientX-rect.left)/rect.width*100));
+ const y=Math.max(0,Math.min(100,(event.clientY-rect.top)/rect.height*100));
+ cameraBox.style.setProperty('--focus-x',x+'%');cameraBox.style.setProperty('--focus-y',y+'%');
+ cameraBox.classList.add('focused');setTimeout(()=>cameraBox.classList.remove('focused'),900);
+ const track=cameraStream.getVideoTracks()[0];
+ try{
+  if(track?.applyConstraints){
+   const caps=track.getCapabilities?track.getCapabilities():{};
+   if(caps.focusMode?.includes('single-shot'))await track.applyConstraints({advanced:[{focusMode:'single-shot'}]});
+   else if(caps.focusMode?.includes('continuous'))await track.applyConstraints({advanced:[{focusMode:'continuous'}]});
+  }
+ }catch(e){console.debug('タップ位置へのフォーカス指定は非対応端末です',e)}
+}
+async function captureBarcode(){
+ if(captureBusy||!video.videoWidth||!video.videoHeight){loadStatus.textContent='カメラ映像を準備しています。少し待ってから撮影してください。';return}
+ if(!window.ZXing){loadStatus.textContent='バーコード読取機能を読み込めません。再読み込みしてください。';return}
+ captureBusy=true;const btn=document.getElementById('scanCaptureBtn');btn.disabled=true;btn.textContent='読取中...';
+ try{
+  const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(video,0,0,canvas.width,canvas.height);
+  const imageUrl=canvas.toDataURL('image/jpeg',0.96);
+  const captureReader=new ZXing.BrowserMultiFormatReader(hints);
+  let result=null,lastError=null;
+  for(let attempt=0;attempt<3&&!result;attempt++){
+   try{result=await captureReader.decodeFromImageUrl(imageUrl)}
+   catch(e){lastError=e;if(attempt<2)await new Promise(resolve=>setTimeout(resolve,120))}
+  }
+  if(result){
+   cameraBox.classList.add('scan-success');displayProduct(result.text,scanResult);
+   loadStatus.textContent='読み取り成功：'+result.text;
+   setTimeout(()=>cameraBox.classList.remove('scan-success'),700);
+  }else{
+   loadStatus.textContent='読み取れませんでした。バーコードを枠内に大きく映し、タップしてピントを合わせて再撮影してください。';
+   console.debug('Barcode not found',lastError);
+  }
+ }catch(e){loadStatus.textContent='読み取りに失敗しました。位置や明るさを調整して再撮影してください。';console.error(e)}
+ finally{captureBusy=false;btn.disabled=false;btn.textContent='撮影'}
+}
+const hints=new Map();if(window.ZXing){hints.set(ZXing.DecodeHintType.TRY_HARDER,true);}
 function showPanel(which){
  stopScanner();
  ['scan','manual','map'].forEach(name=>{
@@ -113,6 +173,13 @@ function showPanel(which){
 document.getElementById('scanTab').addEventListener('click',()=>showPanel('scan'));
 document.getElementById('manualTab').addEventListener('click',()=>showPanel('manual'));
 document.getElementById('mapTab').addEventListener('click',()=>showPanel('map'));
+cameraBox.addEventListener('click',focusCamera);
+document.getElementById('scanCaptureBtn').addEventListener('click',captureBarcode);
+document.getElementById('scanClearBtn').addEventListener('click',()=>{
+ scanResult.innerHTML='<div class="result-empty">バーコードを撮影してください</div>';
+ cameraBox.classList.remove('scan-success');
+ loadStatus.textContent='クリアしました。バーコードを枠内に合わせて撮影してください。';
+});
 document.getElementById('manualSearchBtn').addEventListener('click',()=>displayProduct(document.getElementById('manualBarcode').value,manualResult));
 document.getElementById('manualBarcode').addEventListener('keydown',e=>{if(e.key==='Enter')displayProduct(e.target.value,manualResult)});
 document.querySelectorAll('[data-key]').forEach(btn=>btn.addEventListener('click',()=>{const input=document.getElementById('manualBarcode');input.value+=btn.dataset.key;input.focus()}));
