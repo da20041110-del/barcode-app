@@ -46,7 +46,7 @@ footer{text-align:center;font-size:11px;color:#999189;padding:16px 10px 24px;pos
 </style>
 <script src="./catalog-parser.js"></script><style>.test-notice{max-width:532px;margin:0 auto 12px;padding:8px 12px;text-align:center;background:#fff3cd;color:#795000;border:1px solid #ead28b;border-radius:8px;font-size:12px;font-weight:700}.price-value{font-size:30px;font-weight:800;color:var(--accent-dark);margin-top:4px}.price-label{font-size:12px;color:var(--muted);margin-top:12px}.reload-list{font-size:12px;color:var(--muted);border:0;background:none;text-decoration:underline;padding:8px;touch-action:manipulation}.scan-action{flex:1;min-width:0}.manual input{touch-action:manipulation}</style></head>
 <body>
-<header><h1>価格検索アプリ</h1><div class="subtitle">店舗番号 378</div></header><p class="test-notice">実機テスト用・旧商品リスト使用中<br>378店の正式価格ではありません</p>
+<header><h1>価格検索アプリ</h1><div class="subtitle">店舗番号 378</div></header><p class="test-notice" id="testNotice">実機テスト用・旧商品リスト使用中<br>378店の正式価格ではありません</p>
 <nav class="tabs" aria-label="画面切替">
 <button class="tab active" id="scanTab" type="button">バーコード</button>
 <button class="tab" id="manualTab" type="button">手入力</button>
@@ -91,13 +91,13 @@ footer{text-align:center;font-size:11px;color:#999189;padding:16px 10px 24px;pos
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-let products=Object.create(null);let loaded=false;let scannerActive=false;let cameraStream=null;let captureBusy=false;let cameraEpoch=0;let captureEpoch=0;let loadEpoch=0;let catalogStatus="商品データを読み込み中...";
+let products=Object.create(null);let loaded=false;let productionCatalog=false;let scannerActive=false;let cameraStream=null;let captureBusy=false;let cameraEpoch=0;let captureEpoch=0;let loadEpoch=0;let catalogStatus="商品データを読み込み中...";
 const video=document.getElementById('video'),cameraBox=document.getElementById('interactive'),loadStatus=document.getElementById('loadStatus');
 const scanResult=document.getElementById('scanResult'),manualResult=document.getElementById('manualResult');
 async function loadCatalog(){
- const id=++loadEpoch;loaded=false;products=Object.create(null);catalogStatus='商品データを読み込み中...';loadStatus.textContent=catalogStatus;document.getElementById('reloadList').disabled=true;
+ const id=++loadEpoch;loaded=false;productionCatalog=false;document.getElementById('testNotice').hidden=false;products=Object.create(null);catalogStatus='商品データを読み込み中...';loadStatus.textContent=catalogStatus;document.getElementById('reloadList').disabled=true;
  captureEpoch++;scanResult.innerHTML='<div class="result-empty">バーコードを撮影してください</div>';manualResult.innerHTML='<div class="result-empty">POSコードを入力して検索してください</div>';
- try{const r=await fetch('./products.tsv',{cache:'no-store'});if(!r.ok)throw Error('商品リストを取得できません');const parsed=parseProductList(await r.text());if(id!==loadEpoch)return;if(parsed.errors.length||!parsed.count)throw Error(parsed.errors.length?'商品リストに入力エラーがあります':'商品リストが未登録です');products=parsed.products;loaded=true;catalogStatus='商品データ '+parsed.count.toLocaleString()+'件 読み込み完了';}
+ try{const r=await fetch('./products.tsv',{cache:'no-store'});if(!r.ok)throw Error('商品リストを取得できません');const raw=await r.text();const parsed=parseProductList(raw);if(id!==loadEpoch)return;if(parsed.errors.length||!parsed.count)throw Error(parsed.errors.length?'商品リストに入力エラーがあります':'商品リストが未登録です');productionCatalog=/^POSコード\t商品名\t税込価格\s*$/.test(raw.replace(/^\uFEFF/,'').split(/\r?\n/)[0]);document.getElementById('testNotice').hidden=productionCatalog;products=parsed.products;loaded=true;catalogStatus='商品データ '+parsed.count.toLocaleString()+'件 読み込み完了';}
  catch(e){if(id!==loadEpoch)return;catalogStatus='データ読込エラー：'+e.message;}
  finally{if(id===loadEpoch){loadStatus.textContent=catalogStatus;document.getElementById('reloadList').disabled=false;}}
 }
@@ -111,7 +111,7 @@ function displayProduct(value,target){
  if(!item){target.innerHTML='<div class="notfound">登録されていないPOSコードです</div><div class="pos">POS：'+pos+'</div>';scrollToResult(target);return}
  const name=document.createElement('div');name.className='product-name';name.textContent=item.name;
  const posLine=document.createElement('div');posLine.className='pos';posLine.textContent='POS：'+pos;
- const title=document.createElement('div');title.className='price-label';title.textContent='参考価格（テスト）';
+ const title=document.createElement('div');title.className='price-label';title.textContent=productionCatalog?'税込価格':'参考価格（テスト）';
  const price=document.createElement('div');price.className='price-value';price.textContent=item.price.toLocaleString('ja-JP')+'円';
  target.replaceChildren(name,posLine,title,price);scrollToResult(target);
 }
