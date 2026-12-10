@@ -1,156 +1,249 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>価格検索アプリ | 378店</title>
-  <script src="https://unpkg.com/@zxing/library@0.21.3"></script>
-  <style>
-    body { font-family: sans-serif; text-align: center; padding: 10px; margin: 0; background-color: #f5f5f5; }
-    
-    /* カメラエリア */
-    #interactive { 
-      width: 100%; 
-      max-width: 500px; 
-      margin: 0 auto; 
-      height: 280px; 
-      background: #000; 
-      position: relative; 
-      overflow: hidden;
-      border-radius: 12px;
-      border: 3px solid #ccc;
-      transition: border-color 0.3s ease;
-    }
-    
-    /* 読み取り成功時の枠線発光 */
-    #interactive.scan-success {
-      border-color: #28a745;
-      box-shadow: 0 0 15px rgba(40, 167, 69, 0.7);
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f5f2">
+<link rel="icon" type="image/svg+xml" href="./price-icon.svg">
 
-    video { width: 100%; height: 100%; object-fit: cover; }
-
-    /* バーコードガイド枠 */
-    .scan-guide {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 80%;
-      height: 40%;
-      border: 2px dashed rgba(255, 255, 255, 0.7);
-      border-radius: 8px;
-      pointer-events: none;
-      box-sizing: border-box;
-    }
-    .scan-line {
-      position: absolute;
-      top: 50%;
-      left: 10%;
-      width: 80%;
-      height: 2px;
-      background: rgba(255, 0, 0, 0.6);
-      pointer-events: none;
-    }
-
-    /* 手入力エリア */
-    .manual-input-container {
-      max-width: 500px;
-      margin: 15px auto 0;
-      display: flex;
-      gap: 8px;
-    }
-    .manual-input-container input {
-      flex: 1;
-      padding: 10px;
-      font-size: 16px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      outline: none;
-    }
-    .manual-input-container button {
-      padding: 10px 18px;
-      font-size: 16px;
-      background-color: #007bff;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-    .manual-input-container button:active { background-color: #0056b3; }
-
-    /* 結果表示エリア */
-    #result { 
-      max-width: 500px; 
-      margin: 15px auto 0; 
-      padding: 15px; 
-      border: 1px solid #ddd; 
-      border-radius: 8px; 
-      background: #fff; 
-      box-sizing: border-box;
-    }
-    .product-name { font-size: 1.4em; font-weight: bold; color: #333; }
-    .product-price { font-size: 1.2em; color: #e44061; margin-top: 5px; }
-  </style>
-<link rel="icon" href="./price-icon.svg" type="image/svg+xml"><link rel="manifest" href="./price-manifest.json"><meta name="theme-color" content="#182b46"><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><style>#reloadList{background:transparent;border:0;font-size:12px;color:#475569;margin-right:auto;cursor:pointer} button,input{touch-action:manipulation} .manual-input-container input{min-width:0} .scan-guide{width:76%;height:30%;border:2px solid white}.scan-line{left:12%;width:76%;background:red} h2{color:#182b46} footer{max-width:500px;margin:18px auto;display:flex;justify-content:flex-end} #shareOpen{background:white;color:#182b46;border:1px solid #ddd;border-radius:50%;padding:10px;display:flex} dialog{border:0;border-radius:16px;width:min(85vw,400px);box-sizing:border-box} dialog::backdrop{background:#0008} dialog button{width:100%;margin:6px 0;padding:12px;border:1px solid #ddd;border-radius:9px;background:white;font-size:15px} #shareQr{display:flex;justify-content:center} #shareUrl{overflow-wrap:anywhere;font-size:12px} #storeLabel,#dataStatus{font-size:13px;color:#475569}</style><script src="./catalog-parser.js"></script></head>
+<link rel="manifest" href="./price-manifest.json">
+<title>価格検索アプリ</title>
+<script src="https://unpkg.com/@zxing/library@0.21.3"></script>
+<style>
+:root{--ink:#272522;--muted:#77716b;--line:#e6e1db;--paper:#fff;--bg:#f7f5f2;--accent:#9b7659;--accent-dark:#76563f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+header{padding:22px 16px 14px;text-align:center}h1{font-size:23px;letter-spacing:.05em;margin:0;font-weight:750}.subtitle{font-size:12px;color:var(--muted);margin-top:5px}
+.tabs{display:flex;gap:7px;max-width:560px;margin:0 auto 14px;padding:0 14px}.tab{flex:1;border:1px solid var(--line);background:#fff;color:var(--ink);padding:12px 5px;border-radius:11px;font-size:14px;font-weight:700}.tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{max-width:560px;margin:0 auto;padding:0 14px 30px}.panel{display:none}.panel.active{display:block}
+.scan-card,.result-card,.map-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 3px 14px #2b20100a}
+.instruction{text-align:center;font-size:13px;color:var(--muted);margin:0 0 12px}
+#interactive{width:100%;height:300px;max-height:52vh;background:#171717;position:relative;overflow:hidden;border-radius:12px;border:2px solid #d6d0c9;touch-action:manipulation}#video{width:100%;height:100%;object-fit:cover;touch-action:manipulation}
+.scan-guide{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:60%;height:24%;border:2px dashed #ffffffd9;border-radius:7px;pointer-events:none}.scan-line{position:absolute;top:50%;left:20%;width:60%;height:2px;background:#e84a4a99;pointer-events:none}.focus-hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-size:12px;text-shadow:0 1px 4px #000;pointer-events:none}#interactive.focused:after{content:"";position:absolute;width:72px;height:72px;left:var(--focus-x,50%);top:var(--focus-y,50%);transform:translate(-50%,-50%);border:2px solid #ffe08a;border-radius:8px;pointer-events:none}#interactive.scan-success{border-color:#538c64;box-shadow:0 0 0 3px #5386440}
+.manual,.keypad,.key,#manualSearchBtn{touch-action:manipulation}
+.manual input{width:100%;padding:14px 12px;border:1px solid var(--line);border-radius:10px;font-size:20px;letter-spacing:.08em;background:#fff;text-align:center}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.key{border:1px solid var(--line);background:#fff;border-radius:11px;padding:14px 8px;font-size:22px;font-weight:700;color:var(--ink);box-shadow:0 2px 0 #e7e1da}.key:active{background:#eee8e1;transform:translateY(1px)}.key.clear{font-size:15px;background:#f4e9e4;color:#8b4032;border-color:#e8d1c8}.key.delete{font-size:18px;background:#f3f1ee}
+.primary{width:100%;border:0;background:var(--accent);color:#fff;padding:14px 17px;border-radius:10px;font-weight:700;font-size:16px;margin-top:12px}.primary:active{background:var(--accent-dark)}
+.status{font-size:12px;color:var(--muted);text-align:center;min-height:18px;margin:10px 0 8px}.scan-actions{display:flex;justify-content:flex-end;gap:10px}.scan-action{min-width:112px;border:1px solid var(--line);border-radius:11px;padding:12px 18px;font-size:15px;font-weight:750;touch-action:manipulation}.scan-clear{background:#f4e9e4;color:#8b4032;border-color:#e8d1c8}.scan-capture{background:var(--accent);color:#fff;border-color:var(--accent)}.scan-action:disabled{opacity:.5}
+.result-card{margin-top:14px;min-height:124px;scroll-margin-top:14px}.result-empty{text-align:center;color:var(--muted);font-size:14px;padding:24px 6px}.product-name{font-size:17px;line-height:1.55;font-weight:750;overflow-wrap:anywhere}.pos{font-size:12px;color:var(--muted);margin-top:8px}.floor-title{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.05em;margin-top:14px}.floor-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.floor-chip{display:inline-flex;align-items:center;justify-content:center;min-width:56px;padding:9px 14px;background:#f1e8df;color:#5b412f;border:1px solid #e6d5c6;border-radius:10px;font-size:20px;font-weight:800}.notfound{color:#a33d36;font-weight:700;text-align:center;padding:18px 4px}
+.map-card{padding:12px}.map-note{font-size:13px;color:var(--muted);line-height:1.65;margin:0 0 12px}#mapFrame{width:100%;height:70vh;min-height:440px;border:1px solid var(--line);border-radius:10px;background:#f3f0ec}.map-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.secondary{border:1px solid var(--line);background:#fff;color:var(--ink);padding:11px 14px;border-radius:10px;font-weight:650;text-decoration:none}#mapStatus{font-size:12px;color:var(--muted);margin-top:10px}
+footer{text-align:center;font-size:11px;color:#999189;padding:16px 10px 24px;position:relative}
+.footer-inner{display:flex;justify-content:center;align-items:center;gap:9px}
+.share-link{width:30px;height:30px;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--accent-dark);display:inline-flex;align-items:center;justify-content:center;padding:0;touch-action:manipulation}
+.share-link svg{width:16px;height:16px}
+.share-backdrop{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:1000;padding:16px}
+.share-backdrop.open{display:flex}
+.share-sheet{width:100%;max-width:420px;background:#fff;border-radius:18px;padding:20px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 10px 40px #0003}
+.share-title{font-size:16px;font-weight:750;margin:0 0 14px;text-align:center}
+.share-option{width:100%;padding:14px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font-size:15px;font-weight:700;margin-top:9px;text-align:center}
+.share-option:active{background:#f4f0eb}
+.share-close{color:var(--muted);font-weight:600}
+.qr-area{display:none;text-align:center;padding:12px 0 4px}
+.qr-area.visible{display:block}
+#shareQr{display:inline-flex;justify-content:center;align-items:center;padding:12px;background:#fff;border:1px solid var(--line);border-radius:12px;min-width:224px;min-height:224px}
+#shareQr img,#shareQr canvas{max-width:200px;height:auto}
+.share-url{font-size:11px;color:var(--muted);overflow-wrap:anywhere;margin-top:10px}
+@media(max-width:380px){#interactive{height:230px}.floor-chip{font-size:18px;min-width:50px}.key{padding:12px 6px}}
+</style>
+<script src="./catalog-parser.js"></script><style>.test-notice{max-width:532px;margin:0 auto 12px;padding:8px 12px;text-align:center;background:#fff3cd;color:#795000;border:1px solid #ead28b;border-radius:8px;font-size:12px;font-weight:700}.price-value{font-size:30px;font-weight:800;color:var(--accent-dark);margin-top:4px}.price-label{font-size:12px;color:var(--muted);margin-top:12px}.reload-list{font-size:12px;color:var(--muted);border:0;background:none;text-decoration:underline;padding:8px;touch-action:manipulation}.scan-action{flex:1;min-width:0}.manual input{touch-action:manipulation}</style></head>
 <body>
-  <h2>価格検索アプリ</h2><p id="storeLabel"></p><p role="note" style="max-width:480px;margin:8px auto;padding:10px;background:#fff3cd;color:#795000;border:1px solid #ead28b;border-radius:8px;font-size:13px;font-weight:bold">実機テスト用・旧商品リスト使用中<br>378店の正式価格ではありません</p><p id="dataStatus" role="status">商品リスト読込中…</p>
+<header><h1>価格検索アプリ</h1><div class="subtitle">店舗番号 378</div></header><p class="test-notice">実機テスト用・旧商品リスト使用中<br>378店の正式価格ではありません</p>
+<nav class="tabs" aria-label="画面切替">
+<button class="tab active" id="scanTab" type="button">バーコード</button>
+<button class="tab" id="manualTab" type="button">手入力</button>
 
-  <!-- カメラエリア -->
-  <div id="interactive">
-    <video id="video" playsinline></video>
-    <div class="scan-guide"></div>
-    <div class="scan-line"></div>
-  </div>
+</nav>
+<main>
+<section class="panel active" id="scanPanel">
+<div class="scan-card">
+<p class="instruction">バーコードを白い枠内に合わせてください</p>
+<div id="interactive"><video id="video" playsinline muted autoplay></video><div class="scan-guide"></div><div class="scan-line"></div><div class="focus-hint">バーコードを枠内に合わせ、画面をタップしてピント調整</div></div>
+<p class="status" id="loadStatus">商品データを読み込み中...</p>
+<div class="scan-actions"><button class="scan-action scan-clear" id="scanClearBtn" type="button">クリア</button><button class="scan-action scan-capture" id="scanCaptureBtn" type="button">撮影</button></div>
+</div>
+<div class="result-card" id="scanResult"><div class="result-empty">バーコードを読み取ってください</div></div>
+</section>
+<section class="panel" id="manualPanel">
+<div class="scan-card">
+<p class="instruction">POSコードを入力してください</p>
+<div class="manual"><input id="manualBarcode" type="text" inputmode="none" maxlength="13" autocomplete="off" placeholder="POSコード"></div>
+<div class="keypad" id="keypad">
+<button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button>
+<button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button>
+<button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button>
+<button class="key clear" id="clearBtn">クリア</button><button class="key" data-key="0">0</button><button class="key delete" id="deleteBtn">⌫</button>
+</div>
+<button class="primary" id="manualSearchBtn" type="button">検索</button>
+<p class="status">「クリア」で入力したPOSコードをすべて消去できます</p>
+</div>
+<div class="result-card" id="manualResult"><div class="result-empty">POSコードを入力して検索してください</div></div>
+</section>
 
-  <button id="cameraToggle" type="button" style="margin-top:10px;padding:9px 16px;border:1px solid #ccc;border-radius:8px;background:#fff;color:#182b46">カメラを開始</button>
-  <!-- 手入力 -->
-  <div class="manual-input-container">
-    <input type="text" maxlength="13" autocomplete="off" id="manualBarcode" placeholder="POSコードを直接入力" inputmode="numeric">
-    <button onclick="searchManualBarcode()">検索</button>
-  </div>
-  
-  <!-- 結果表示 -->
-  <div id="result">
-    <p>ガイド枠の中にバーコードを合わせてください</p>
-  </div>
-
-<footer><button id="reloadList" type="button">商品リストを再読込</button><button id="shareOpen" aria-label="アプリを共有"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7 .5l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.5l-4 4a5 5 0 0 0 7 7l2-2"/></svg></button></footer>
-<dialog id="shareDialog"><h3>アプリを共有</h3><button id="copyUrl">URLをコピーする</button><button id="showQr">リンクのQRコードを表示する</button><div id="shareQr"></div><p id="shareUrl"></p><p id="shareStatus" role="status"></p><button id="closeShare">閉じる</button></dialog>
-
+</main>
+<footer><div class="footer-inner"><button id="reloadList" class="reload-list" type="button">商品リストを再読込</button><span>価格検索アプリ</span><button class="share-link" id="shareOpenBtn" type="button" aria-label="アプリを共有" title="アプリを共有"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3A5 5 0 0 0 13 2.93l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.71-1.71"/></svg></button></div></footer>
+<div class="share-backdrop" id="shareBackdrop" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+ <div class="share-sheet">
+  <p class="share-title" id="shareTitle">アプリを共有</p>
+  <button class="share-option" id="copyAppUrl" type="button">URLをコピーする</button>
+  <button class="share-option" id="showAppQr" type="button">リンクのQRコードを表示する</button>
+  <div class="qr-area" id="shareQrArea"><div id="shareQr"></div><div class="share-url" id="shareUrlText"></div></div>
+  <button class="share-option share-close" id="closeShare" type="button">閉じる</button>
+ </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const $=id=>document.getElementById(id);
-let products=null, reader=null, running=false, starting=false, wanted=true, epoch=0, cooldown=0;
-const video=$('video'), frame=$('interactive'), resultDiv=$('result');
-$('storeLabel').textContent='店舗番号 378';
-function line(cls,value){const el=document.createElement('div');el.className=cls;el.textContent=value;resultDiv.append(el);}
-function displayProduct(raw){const pos=String(raw).trim();resultDiv.replaceChildren();if(!/^\d{13}$/.test(pos)){line('','POSコードは13桁で入力してください');return;}if(!products){line('','商品リストを読み込めていません');return;}const item=Object.hasOwn(products,pos)?products[pos]:null;if(item){line('product-name',item.name||'名称不明');line('product-price','参考価格（テスト）: '+(item.price==null||item.price===''?'未設定':String(item.price).replace(/円/g,'').trim()+'円'));}else line('','未登録の商品です');line('','POS: '+pos);}
-function stopCamera(){wanted=false;epoch++;running=false;frame.classList.remove('scan-success');if(reader){reader.reset();reader=null;}if(video.srcObject){video.srcObject.getTracks().forEach(t=>t.stop());video.srcObject=null;}$('cameraToggle').textContent='カメラを開始';}
-function searchManualBarcode(){stopCamera();displayProduct($('manualBarcode').value);}
-$('manualBarcode').addEventListener('focus',stopCamera);
-$('manualBarcode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchManualBarcode();$('manualBarcode').blur();}});
-async function startCamera(){if(starting||running||!products)return;wanted=true;starting=true;const id=++epoch;try{const hints=new Map();hints.set(ZXing.DecodeHintType.TRY_HARDER,true);const current=new ZXing.BrowserMultiFormatReader(hints);reader=current;current.timeBetweenDecodingAttempts=200;
-await current.decodeFromConstraints({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}},video,r=>{if(id!==epoch||!wanted||!r||Date.now()<cooldown)return;const pos=r.getText();if(!/^\d{13}$/.test(pos))return;cooldown=Date.now()+2500;frame.classList.add('scan-success');displayProduct(pos);setTimeout(()=>{if(id===epoch)frame.classList.remove('scan-success');},800);});
-if(id!==epoch||!wanted){current.reset();return;}running=true;$('cameraToggle').textContent='カメラを停止';const track=video.srcObject?.getVideoTracks()[0],caps=track?.getCapabilities?.()||{}, advanced={};for(const k of ['focusMode','exposureMode','whiteBalanceMode'])if(caps[k]?.includes('continuous'))advanced[k]='continuous';if(Object.keys(advanced).length)await track.applyConstraints({advanced:[advanced]}).catch(()=>{});
-}catch(e){if(id===epoch){stopCamera();resultDiv.textContent='カメラを起動できません。POS手入力も利用できます。';}}finally{starting=false;}}
-$('cameraToggle').onclick=()=>{if(running||starting)stopCamera();else startCamera();};addEventListener('pagehide',stopCamera);
-async function loadProducts(){
-  products=null;cooldown=0;$('dataStatus').textContent='商品リスト読込中…';$('reloadList').disabled=true;
-  resultDiv.textContent='商品リストを確認しています…';
-  try{
-    const res=await fetch('./products.tsv',{cache:'no-store'});if(!res.ok)throw Error('商品リストを取得できません');
-    const data=parseProductList(await res.text());
-    if(data.errors.length)throw Error('商品リストに入力エラーがあります（'+data.errors.length+'件）。管理担当者に確認してください。');
-    if(!data.count)throw Error('378店の商品リストはまだ未登録です');
-    products=data.products;$('dataStatus').textContent=data.count.toLocaleString()+'件の商品を読込済み';resultDiv.textContent='バーコードを読み取るかPOSを入力してください';
-    if(wanted)startCamera();
-  }catch(e){stopCamera();$('dataStatus').textContent=e.message;resultDiv.textContent='商品リストを確認してください。';}
-  finally{$('reloadList').disabled=false;}
+let products=Object.create(null);let loaded=false;let scannerActive=false;let cameraStream=null;let captureBusy=false;let cameraEpoch=0;let captureEpoch=0;let loadEpoch=0;let catalogStatus="商品データを読み込み中...";
+const video=document.getElementById('video'),cameraBox=document.getElementById('interactive'),loadStatus=document.getElementById('loadStatus');
+const scanResult=document.getElementById('scanResult'),manualResult=document.getElementById('manualResult');
+async function loadCatalog(){
+ const id=++loadEpoch;loaded=false;products=Object.create(null);catalogStatus='商品データを読み込み中...';loadStatus.textContent=catalogStatus;document.getElementById('reloadList').disabled=true;
+ captureEpoch++;scanResult.innerHTML='<div class="result-empty">バーコードを撮影してください</div>';manualResult.innerHTML='<div class="result-empty">POSコードを入力して検索してください</div>';
+ try{const r=await fetch('./products.tsv',{cache:'no-store'});if(!r.ok)throw Error('商品リストを取得できません');const parsed=parseProductList(await r.text());if(id!==loadEpoch)return;if(parsed.errors.length||!parsed.count)throw Error(parsed.errors.length?'商品リストに入力エラーがあります':'商品リストが未登録です');products=parsed.products;loaded=true;catalogStatus='商品データ '+parsed.count.toLocaleString()+'件 読み込み完了';}
+ catch(e){if(id!==loadEpoch)return;catalogStatus='データ読込エラー：'+e.message;}
+ finally{if(id===loadEpoch){loadStatus.textContent=catalogStatus;document.getElementById('reloadList').disabled=false;}}
 }
-const shareURL=new URL('./',location.href);
-$('shareOpen').onclick=()=>$('shareDialog').showModal();$('closeShare').onclick=()=>$('shareDialog').close();$('copyUrl').onclick=async()=>{try{await navigator.clipboard.writeText(shareURL.href);$('shareStatus').textContent='URLをコピーしました';}catch{$('shareUrl').textContent=shareURL.href;$('shareStatus').textContent='URLを長押ししてコピーしてください';}};$('showQr').onclick=()=>{$('shareQr').replaceChildren();$('shareUrl').textContent=shareURL.href;if(window.QRCode)new QRCode($('shareQr'),{text:shareURL.href,width:200,height:200});else $('shareStatus').textContent='QRコードを読み込めません';};
-$('reloadList').onclick=loadProducts;
-addEventListener('pageshow',e=>{if(e.persisted)loadProducts();});
-loadProducts();
-</script></body></html>
+document.getElementById('reloadList').addEventListener('click',loadCatalog);
+function scrollToResult(el){requestAnimationFrame(()=>el.scrollIntoView({behavior:'smooth',block:'start'}))}
+function displayProduct(value,target){
+ const pos=String(value||'').trim().normalize('NFKC');
+ if(!/^\d{13}$/.test(pos)){target.innerHTML='<div class="result-empty">POSコードを13桁で入力してください</div>';scrollToResult(target);return}
+ if(!loaded){target.textContent=catalogStatus;scrollToResult(target);return}
+ const item=Object.hasOwn(products,pos)?products[pos]:null;
+ if(!item){target.innerHTML='<div class="notfound">登録されていないPOSコードです</div><div class="pos">POS：'+pos+'</div>';scrollToResult(target);return}
+ const name=document.createElement('div');name.className='product-name';name.textContent=item.name;
+ const posLine=document.createElement('div');posLine.className='pos';posLine.textContent='POS：'+pos;
+ const title=document.createElement('div');title.className='price-label';title.textContent='参考価格（テスト）';
+ const price=document.createElement('div');price.className='price-value';price.textContent=item.price.toLocaleString('ja-JP')+'円';
+ target.replaceChildren(name,posLine,title,price);scrollToResult(target);
+}
+function stopScanner(){
+ cameraEpoch++;captureEpoch++;scannerActive=false;
+ if(cameraStream){cameraStream.getTracks().forEach(track=>track.stop());cameraStream=null}
+ video.pause();video.srcObject=null;
+}
+async function startScanner(){
+ if(scannerActive||!document.getElementById('scanPanel').classList.contains('active'))return;
+ if(!navigator.mediaDevices?.getUserMedia){loadStatus.textContent='このブラウザではカメラを利用できません。';return}
+ const id=++cameraEpoch;scannerActive=true;loadStatus.textContent='カメラを起動しています...';
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30,max:30}}});
+  if(id!==cameraEpoch||!document.getElementById('scanPanel').classList.contains('active')){stream.getTracks().forEach(track=>track.stop());return}
+  cameraStream=stream;video.srcObject=stream;await video.play();if(id!==cameraEpoch)return;
+  const track=cameraStream.getVideoTracks()[0];
+  if(track?.applyConstraints){
+   try{
+    const caps=track.getCapabilities?track.getCapabilities():{};
+    const advanced={};
+    if(caps.focusMode?.includes('continuous'))advanced.focusMode='continuous';
+    if(caps.exposureMode?.includes('continuous'))advanced.exposureMode='continuous';
+    if(caps.whiteBalanceMode?.includes('continuous'))advanced.whiteBalanceMode='continuous';
+    if(Object.keys(advanced).length)await track.applyConstraints({advanced:[advanced]});
+   }catch(e){console.debug('カメラ自動調整は端末側に委ねます',e)}
+  }
+  if(id===cameraEpoch)loadStatus.textContent=catalogStatus;
+ }catch(e){
+  if(id!==cameraEpoch)return;stopScanner();loadStatus.textContent='カメラを起動できません。Safariのカメラ許可を確認してください。';console.error(e);
+ }
+}
+async function focusCamera(event){
+ if(!cameraStream)return;
+ const rect=cameraBox.getBoundingClientRect();
+ const x=Math.max(0,Math.min(100,(event.clientX-rect.left)/rect.width*100));
+ const y=Math.max(0,Math.min(100,(event.clientY-rect.top)/rect.height*100));
+ cameraBox.style.setProperty('--focus-x',x+'%');cameraBox.style.setProperty('--focus-y',y+'%');
+ cameraBox.classList.add('focused');setTimeout(()=>cameraBox.classList.remove('focused'),900);
+ const track=cameraStream.getVideoTracks()[0];
+ try{
+  if(track?.applyConstraints){
+   const caps=track.getCapabilities?track.getCapabilities():{};
+   if(caps.focusMode?.includes('single-shot'))await track.applyConstraints({advanced:[{focusMode:'single-shot'}]});
+   else if(caps.focusMode?.includes('continuous'))await track.applyConstraints({advanced:[{focusMode:'continuous'}]});
+  }
+ }catch(e){console.debug('タップ位置へのフォーカス指定は非対応端末です',e)}
+}
+async function captureBarcode(){
+ if(!loaded){loadStatus.textContent=catalogStatus;return}
+ if(captureBusy||!video.videoWidth||!video.videoHeight){loadStatus.textContent='カメラ映像を準備しています。少し待ってから撮影してください。';return}
+ if(!window.ZXing){loadStatus.textContent='バーコード読取機能を読み込めません。再読み込みしてください。';return}
+ const id=++captureEpoch;captureBusy=true;const btn=document.getElementById('scanCaptureBtn');btn.disabled=true;btn.textContent='読取中...';
+ try{
+  const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(video,0,0,canvas.width,canvas.height);
+  const imageUrl=canvas.toDataURL('image/jpeg',0.96);
+  const captureReader=new ZXing.BrowserMultiFormatReader(hints);
+  let result=null,lastError=null;
+  for(let attempt=0;attempt<3&&!result;attempt++){
+   try{result=await captureReader.decodeFromImageUrl(imageUrl)}
+   catch(e){lastError=e;if(attempt<2)await new Promise(resolve=>setTimeout(resolve,120))}
+  }
+  if(id!==captureEpoch)return;
+  if(result){
+   cameraBox.classList.add('scan-success');displayProduct(result.text,scanResult);
+   loadStatus.textContent='読み取り成功：'+result.text;
+   setTimeout(()=>cameraBox.classList.remove('scan-success'),700);
+  }else{
+   loadStatus.textContent='読み取れませんでした。バーコードを枠内に大きく映し、タップしてピントを合わせて再撮影してください。';
+   console.debug('Barcode not found',lastError);
+  }
+ }catch(e){if(id!==captureEpoch)return;loadStatus.textContent='読み取りに失敗しました。位置や明るさを調整して再撮影してください。';console.error(e)}
+ finally{captureBusy=false;btn.disabled=false;btn.textContent='撮影'}
+}
+const hints=new Map();if(window.ZXing){hints.set(ZXing.DecodeHintType.TRY_HARDER,true);}
+function showPanel(which){
+ stopScanner();
+ ['scan','manual'].forEach(name=>{
+  document.getElementById(name+'Panel').classList.toggle('active',name===which);
+  document.getElementById(name+'Tab').classList.toggle('active',name===which);
+ });
+ if(which==='scan')startScanner();
+
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.getElementById('scanTab').addEventListener('click',()=>showPanel('scan'));
+document.getElementById('manualTab').addEventListener('click',()=>showPanel('manual'));
+
+cameraBox.addEventListener('click',focusCamera);
+document.getElementById('scanCaptureBtn').addEventListener('click',captureBarcode);
+document.getElementById('scanClearBtn').addEventListener('click',()=>{
+ captureEpoch++;scanResult.innerHTML='<div class="result-empty">バーコードを撮影してください</div>';
+ cameraBox.classList.remove('scan-success');
+ loadStatus.textContent='クリアしました。バーコードを枠内に合わせて撮影してください。';
+});
+document.getElementById('manualSearchBtn').addEventListener('click',()=>displayProduct(document.getElementById('manualBarcode').value,manualResult));
+document.getElementById('manualBarcode').addEventListener('keydown',e=>{if(e.key==='Enter')displayProduct(e.target.value,manualResult)});
+document.querySelectorAll('[data-key]').forEach(btn=>btn.addEventListener('click',()=>{const input=document.getElementById('manualBarcode');if(input.value.length<13)input.value+=btn.dataset.key;input.focus()}));
+document.getElementById('clearBtn').addEventListener('click',()=>{document.getElementById('manualBarcode').value='';manualResult.innerHTML='<div class="result-empty">POSコードを入力して検索してください</div>';document.getElementById('manualBarcode').focus()});
+document.getElementById('deleteBtn').addEventListener('click',()=>{const input=document.getElementById('manualBarcode');input.value=input.value.slice(0,-1);input.focus()});
+
+
+const shareBackdrop=document.getElementById('shareBackdrop');
+const shareQrArea=document.getElementById('shareQrArea');
+let shareQrReady=false;
+function closeShareMenu(){shareBackdrop.classList.remove('open');shareQrArea.classList.remove('visible')}
+document.getElementById('shareOpenBtn').addEventListener('click',()=>{shareBackdrop.classList.add('open')});
+document.getElementById('closeShare').addEventListener('click',closeShareMenu);
+shareBackdrop.addEventListener('click',e=>{if(e.target===shareBackdrop)closeShareMenu()});
+document.getElementById('copyAppUrl').addEventListener('click',async()=>{
+ const url=new URL('./',location.href).href;
+ try{
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(url)}
+  else{const t=document.createElement('textarea');t.value=url;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw new Error('copy failed')}
+  const b=document.getElementById('copyAppUrl');const old=b.textContent;b.textContent='コピーしました';setTimeout(()=>b.textContent=old,1600);
+ }catch(e){alert('URLをコピーできませんでした。ブラウザの共有機能をご利用ください。');console.error(e)}
+});
+document.getElementById('showAppQr').addEventListener('click',()=>{
+ const url=new URL('./',location.href).href;const target=document.getElementById('shareQr');
+ shareQrArea.classList.add('visible');
+ document.getElementById('shareUrlText').textContent=url;
+ if(!shareQrReady){
+  if(!window.QRCode){target.textContent='QRコード機能を読み込めませんでした。通信環境を確認してください。';return}
+  new QRCode(target,{text:url,width:200,height:200,colorDark:'#272522',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+  shareQrReady=true;
+ }
+});
+
+document.getElementById('manualBarcode').addEventListener('input',e=>{e.target.value=e.target.value.normalize('NFKC').replace(/\D/g,'').slice(0,13)});
+addEventListener('pagehide',stopScanner);
+addEventListener('pageshow',e=>{if(e.persisted){loadCatalog();startScanner();}});
+loadCatalog();startScanner();
+</script>
+</body></html>
