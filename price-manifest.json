@@ -1,0 +1,17 @@
+{
+  "name": "価格検索アプリ",
+  "short_name": "価格検索",
+  "lang": "ja",
+  "display": "standalone",
+  "scope": "./",
+  "background_color": "#ffffff",
+  "theme_color": "#182b46",
+  "icons": [
+    {
+      "src": "price-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
