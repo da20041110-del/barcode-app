@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>バーコード商品検索</title>
-  <script src="https://unpkg.com/@zxing/library@latest"></script>
+  <title>価格検索アプリ</title>
+  <script src="https://unpkg.com/@zxing/library@0.21.3"></script>
   <style>
     body { font-family: sans-serif; text-align: center; padding: 10px; margin: 0; background-color: #f5f5f5; }
     
@@ -93,9 +93,9 @@
     .product-name { font-size: 1.4em; font-weight: bold; color: #333; }
     .product-price { font-size: 1.2em; color: #e44061; margin-top: 5px; }
   </style>
-</head>
+<link rel="icon" href="./price-icon.svg" type="image/svg+xml"><link rel="manifest" href="./price-manifest.json"><meta name="theme-color" content="#182b46"><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><style>button,input{touch-action:manipulation} .manual-input-container input{min-width:0} .scan-guide{width:76%;height:30%;border:2px solid white}.scan-line{left:12%;width:76%;background:red} h2{color:#182b46} footer{max-width:500px;margin:18px auto;display:flex;justify-content:flex-end} #shareOpen{background:white;color:#182b46;border:1px solid #ddd;border-radius:50%;padding:10px;display:flex} dialog{border:0;border-radius:16px;width:min(85vw,400px);box-sizing:border-box} dialog::backdrop{background:#0008} dialog button{width:100%;margin:6px 0;padding:12px;border:1px solid #ddd;border-radius:9px;background:white;font-size:15px} #shareQr{display:flex;justify-content:center} #shareUrl{overflow-wrap:anywhere;font-size:12px} #storeLabel,#dataStatus{font-size:13px;color:#475569}</style><script src="./price-config.js"></script></head>
 <body>
-  <h2>商品バーコードリーダー</h2>
+  <h2>価格検索アプリ</h2><p id="storeLabel"></p><p id="dataStatus" role="status">商品リスト読込中…</p>
 
   <!-- カメラエリア -->
   <div id="interactive">
@@ -106,7 +106,7 @@
 
   <!-- ① 手入力機能（テンキー自動起動） -->
   <div class="manual-input-container">
-    <input type="number" id="manualBarcode" placeholder="JANコードを直接入力" inputmode="numeric">
+    <input type="text" maxlength="13" autocomplete="off" id="manualBarcode" placeholder="POSコードを直接入力" inputmode="numeric">
     <button onclick="searchManualBarcode()">検索</button>
   </div>
   
@@ -115,94 +115,27 @@
     <p>ガイド枠の中にバーコードを合わせてください</p>
   </div>
 
-  <script>
-    let products = {};
-    let isPaused = false;
-    const videoElement = document.getElementById('video');
-    const interactiveDiv = document.getElementById('interactive');
-    const resultDiv = document.getElementById('result');
-
-    // products.jsonからデータ読み込み（型や表記ブレ自動補正）
-    fetch('./products.json')
-      .then(response => response.json())
-      .then(data => {
-        if (Array.isArray(data)) {
-          data.forEach(item => {
-            const code = item.barcode || item.jan || item.code;
-            if (code) {
-              products[String(code).trim()] = item;
-            }
-          });
-        } else {
-          Object.keys(data).forEach(key => {
-            products[String(key).trim()] = data[key];
-          });
-        }
-      })
-      .catch(err => console.error('データ読込エラー:', err));
-
-    // 商品検索＆画面表示処理
-    function displayProduct(rawBarcode) {
-      const barcode = String(rawBarcode).trim();
-
-      if (products[barcode]) {
-        const item = products[barcode];
-        resultDiv.innerHTML = `
-          <div class="product-name">${item.name || '名称不明'}</div>
-          <div class="product-price">価格: ${item.price ? String(item.price).replace(/円/g, '').trim() + '円' : '未設定'}</div>
-          <p><small>JAN: ${barcode}</small></p>
-        `;
-      } else {
-        resultDiv.innerHTML = `
-          <p style="color: #dc3545; font-weight: bold;">未登録の商品です</p>
-          <p><small>JAN: ${barcode}</small></p>
-        `;
-      }
-    }
-
-    // ① 手入力検索機能
-    function searchManualBarcode() {
-      const input = document.getElementById('manualBarcode');
-      const barcode = input.value.trim();
-      if (!barcode) {
-        alert('JANコードを入力してください');
-        return;
-      }
-      displayProduct(barcode);
-    }
-
-    // ③ 読み取り精度向上設定（ZXing）
-    const hints = new Map();
-    hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
-
-    const codeReader = new ZXing.BrowserMultiFormatReader(hints);
-    codeReader.timeBetweenDecodingAttempts = 200;
-
-    // カメラ起動とスキャン処理
-    codeReader.decodeFromConstraints({
-      video: { facingMode: "environment" }
-    }, 'video', (result, err) => {
-      if (result && !isPaused) {
-        const barcode = result.text;
-        
-        // ② 読み取り完了時のアクション（画面静止＆枠の緑点灯）
-        isPaused = true;
-        videoElement.pause();
-        interactiveDiv.classList.add('scan-success');
-
-        // 結果表示
-        displayProduct(barcode);
-
-        // 2.5秒後に自動再開
-        setTimeout(() => {
-          videoElement.play();
-          interactiveDiv.classList.remove('scan-success');
-          isPaused = false;
-        }, 2500);
-      }
-    }).catch(err => {
-      console.error('カメラ起動エラー:', err);
-    });
-  </script>
-</body>
-</html>
+<footer><button id="shareOpen" aria-label="アプリを共有"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7 .5l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.5l-4 4a5 5 0 0 0 7 7l2-2"/></svg></button></footer>
+<dialog id="shareDialog"><h3>アプリを共有</h3><button id="copyUrl">URLをコピーする</button><button id="showQr">リンクのQRコードを表示する</button><div id="shareQr"></div><p id="shareUrl"></p><p id="shareStatus" role="status"></p><button id="closeShare">閉じる</button></dialog>
+<button id="cameraToggle" type="button">カメラを開始</button>
+<script>
+const $=id=>document.getElementById(id), store=new URLSearchParams(location.search).get('store'), validStore=store!==null&&/^\d{3}$/.test(store), api=window.PRICE_API_BASE||'';
+let products=null, reader=null, running=false, starting=false, wanted=true, epoch=0, cooldown=0;
+const video=$('video'), frame=$('interactive'), resultDiv=$('result');
+$('storeLabel').textContent=store===null?'既存商品リスト':validStore?'店舗番号 '+store:'無効な店舗番号';
+function line(cls,value){const el=document.createElement('div');el.className=cls;el.textContent=value;resultDiv.append(el);}
+function displayProduct(raw){const pos=String(raw).trim();resultDiv.replaceChildren();if(!/^\d{13}$/.test(pos)){line('','POSコードは13桁で入力してください');return;}if(!products){line('','商品リストを読み込めていません');return;}const item=Object.hasOwn(products,pos)?products[pos]:null;if(item){line('product-name',item.name||'名称不明');line('product-price','価格: '+(item.price==null||item.price===''?'未設定':String(item.price).replace(/円/g,'').trim()+'円'));}else line('','未登録の商品です');line('','POS: '+pos);}
+function stopCamera(){wanted=false;epoch++;running=false;frame.classList.remove('scan-success');if(reader){reader.reset();reader=null;}if(video.srcObject){video.srcObject.getTracks().forEach(t=>t.stop());video.srcObject=null;}$('cameraToggle').textContent='カメラを開始';}
+function searchManualBarcode(){stopCamera();displayProduct($('manualBarcode').value);}
+$('manualBarcode').addEventListener('focus',stopCamera);
+$('manualBarcode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchManualBarcode();$('manualBarcode').blur();}});
+async function startCamera(){if(starting||running||!products)return;wanted=true;starting=true;const id=++epoch;try{const hints=new Map();hints.set(ZXing.DecodeHintType.TRY_HARDER,true);const current=new ZXing.BrowserMultiFormatReader(hints);reader=current;current.timeBetweenDecodingAttempts=200;
+await current.decodeFromConstraints({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}},video,r=>{if(id!==epoch||!wanted||!r||Date.now()<cooldown)return;const pos=r.getText();if(!/^\d{13}$/.test(pos))return;cooldown=Date.now()+2500;frame.classList.add('scan-success');displayProduct(pos);setTimeout(()=>{if(id===epoch)frame.classList.remove('scan-success');},800);});
+if(id!==epoch||!wanted){current.reset();return;}running=true;$('cameraToggle').textContent='カメラを停止';const track=video.srcObject?.getVideoTracks()[0],caps=track?.getCapabilities?.()||{}, advanced={};for(const k of ['focusMode','exposureMode','whiteBalanceMode'])if(caps[k]?.includes('continuous'))advanced[k]='continuous';if(Object.keys(advanced).length)await track.applyConstraints({advanced:[advanced]}).catch(()=>{});
+}catch(e){if(id===epoch){stopCamera();resultDiv.textContent='カメラを起動できません。POS手入力も利用できます。';}}finally{starting=false;}}
+$('cameraToggle').onclick=()=>{if(running||starting)stopCamera();else startCamera();};addEventListener('pagehide',stopCamera);
+async function loadProducts(){try{if(store!==null&&!validStore)throw Error('店舗番号は3桁で指定してください');if(validStore&&!api)throw Error('店舗別の商品リストは接続設定が必要です');const res=await fetch(store===null?'./products.json':api+'/stores/'+store+'/catalog',{cache:'no-store'});if(!res.ok)throw Error(res.status===404?'店舗の商品リストは未登録です':'商品リストを取得できません');const data=await res.json(),source=store===null?data:data.products;if(!source||typeof source!=='object'||Array.isArray(source))throw Error('商品リストの形式が不正です');products=source;$('dataStatus').textContent=Object.keys(products).length.toLocaleString()+'件の商品を読込済み';if(wanted)startCamera();}catch(e){$('dataStatus').textContent=e.message;resultDiv.textContent='商品リストを確認してください。';}}
+const shareURL=new URL(location.pathname,location.origin);if(validStore)shareURL.searchParams.set('store',store);
+$('shareOpen').onclick=()=>$('shareDialog').showModal();$('closeShare').onclick=()=>$('shareDialog').close();$('copyUrl').onclick=async()=>{try{await navigator.clipboard.writeText(shareURL.href);$('shareStatus').textContent='URLをコピーしました';}catch{$('shareUrl').textContent=shareURL.href;$('shareStatus').textContent='URLを長押ししてコピーしてください';}};$('showQr').onclick=()=>{$('shareQr').replaceChildren();$('shareUrl').textContent=shareURL.href;if(window.QRCode)new QRCode($('shareQr'),{text:shareURL.href,width:200,height:200});else $('shareStatus').textContent='QRコードを読み込めません';};
+loadProducts();
+</script></body></html>
