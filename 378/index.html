@@ -95,7 +95,7 @@
   </style>
 <link rel="icon" href="./price-icon.svg" type="image/svg+xml"><link rel="manifest" href="./price-manifest.json"><meta name="theme-color" content="#182b46"><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><style>#reloadList{background:transparent;border:0;font-size:12px;color:#475569;margin-right:auto;cursor:pointer} button,input{touch-action:manipulation} .manual-input-container input{min-width:0} .scan-guide{width:76%;height:30%;border:2px solid white}.scan-line{left:12%;width:76%;background:red} h2{color:#182b46} footer{max-width:500px;margin:18px auto;display:flex;justify-content:flex-end} #shareOpen{background:white;color:#182b46;border:1px solid #ddd;border-radius:50%;padding:10px;display:flex} dialog{border:0;border-radius:16px;width:min(85vw,400px);box-sizing:border-box} dialog::backdrop{background:#0008} dialog button{width:100%;margin:6px 0;padding:12px;border:1px solid #ddd;border-radius:9px;background:white;font-size:15px} #shareQr{display:flex;justify-content:center} #shareUrl{overflow-wrap:anywhere;font-size:12px} #storeLabel,#dataStatus{font-size:13px;color:#475569}</style><script src="./catalog-parser.js"></script></head>
 <body>
-  <h2>価格検索アプリ</h2><p id="storeLabel"></p><p id="dataStatus" role="status">商品リスト読込中…</p>
+  <h2>価格検索アプリ</h2><p id="storeLabel"></p><p role="note" style="max-width:480px;margin:8px auto;padding:10px;background:#fff3cd;color:#795000;border:1px solid #ead28b;border-radius:8px;font-size:13px;font-weight:bold">実機テスト用・旧商品リスト使用中<br>378店の正式価格ではありません</p><p id="dataStatus" role="status">商品リスト読込中…</p>
 
   <!-- カメラエリア -->
   <div id="interactive">
@@ -125,7 +125,7 @@ let products=null, reader=null, running=false, starting=false, wanted=true, epoc
 const video=$('video'), frame=$('interactive'), resultDiv=$('result');
 $('storeLabel').textContent='店舗番号 378';
 function line(cls,value){const el=document.createElement('div');el.className=cls;el.textContent=value;resultDiv.append(el);}
-function displayProduct(raw){const pos=String(raw).trim();resultDiv.replaceChildren();if(!/^\d{13}$/.test(pos)){line('','POSコードは13桁で入力してください');return;}if(!products){line('','商品リストを読み込めていません');return;}const item=Object.hasOwn(products,pos)?products[pos]:null;if(item){line('product-name',item.name||'名称不明');line('product-price','価格: '+(item.price==null||item.price===''?'未設定':String(item.price).replace(/円/g,'').trim()+'円'));}else line('','未登録の商品です');line('','POS: '+pos);}
+function displayProduct(raw){const pos=String(raw).trim();resultDiv.replaceChildren();if(!/^\d{13}$/.test(pos)){line('','POSコードは13桁で入力してください');return;}if(!products){line('','商品リストを読み込めていません');return;}const item=Object.hasOwn(products,pos)?products[pos]:null;if(item){line('product-name',item.name||'名称不明');line('product-price','参考価格（テスト）: '+(item.price==null||item.price===''?'未設定':String(item.price).replace(/円/g,'').trim()+'円'));}else line('','未登録の商品です');line('','POS: '+pos);}
 function stopCamera(){wanted=false;epoch++;running=false;frame.classList.remove('scan-success');if(reader){reader.reset();reader=null;}if(video.srcObject){video.srcObject.getTracks().forEach(t=>t.stop());video.srcObject=null;}$('cameraToggle').textContent='カメラを開始';}
 function searchManualBarcode(){stopCamera();displayProduct($('manualBarcode').value);}
 $('manualBarcode').addEventListener('focus',stopCamera);
