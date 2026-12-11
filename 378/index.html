@@ -44,7 +44,7 @@ footer{text-align:center;font-size:11px;color:#999189;padding:16px 10px 24px;pos
 .share-url{font-size:11px;color:var(--muted);overflow-wrap:anywhere;margin-top:10px}
 @media(max-width:380px){#interactive{height:230px}.floor-chip{font-size:18px;min-width:50px}.key{padding:12px 6px}}
 </style>
-<script src="./catalog-parser.js"></script><style>.test-notice{max-width:532px;margin:0 auto 12px;padding:8px 12px;text-align:center;background:#fff3cd;color:#795000;border:1px solid #ead28b;border-radius:8px;font-size:12px;font-weight:700}.price-value{font-size:30px;font-weight:800;color:var(--accent-dark);margin-top:4px}.price-label{font-size:12px;color:var(--muted);margin-top:12px}.reload-list{font-size:12px;color:var(--muted);border:0;background:none;text-decoration:underline;padding:8px;touch-action:manipulation}.scan-action{flex:1;min-width:0}.manual input{touch-action:manipulation}</style></head>
+<script src="./catalog-parser.js"></script><style>.test-notice{max-width:532px;margin:0 auto 12px;padding:8px 12px;text-align:center;background:#fff3cd;color:#795000;border:1px solid #ead28b;border-radius:8px;font-size:12px;font-weight:700}.price-value{font-size:30px;font-weight:800;color:var(--accent-dark);margin-top:4px}.price-label{font-size:12px;color:var(--muted);margin-top:12px}.reload-list{font-size:12px;color:var(--muted);border:0;background:none;text-decoration:underline;padding:8px;touch-action:manipulation}.scan-action{flex:1;min-width:0}.manual input{touch-action:manipulation}.catalog-notice{margin:0 auto 10px;max-width:532px;padding:0 14px;text-align:center;font-size:11px;color:var(--muted)}.catalog-notice.catalog-error{color:#a33d36;font-weight:700}.catalog-checking .result-card{visibility:hidden}</style></head>
 <body>
 <header><h1>価格検索アプリ</h1><div class="subtitle">店舗番号 378</div></header><p class="test-notice" id="testNotice">実機テスト用・旧商品リスト使用中<br>378店の正式価格ではありません</p>
 <nav class="tabs" aria-label="画面切替">
@@ -52,6 +52,7 @@ footer{text-align:center;font-size:11px;color:#999189;padding:16px 10px 24px;pos
 <button class="tab" id="manualTab" type="button">手入力</button>
 
 </nav>
+<p id="catalogNotice" class="catalog-notice" role="status" aria-live="polite">最新の商品リストを確認中...</p>
 <main>
 <section class="panel active" id="scanPanel">
 <div class="scan-card">
@@ -97,46 +98,95 @@ const scanResult=document.getElementById('scanResult'),manualResult=document.get
 
 const saleStart=Date.parse('2026-12-11T06:00:00+09:00');
 const saleBaseHash='2886cd5d', saleExpectedHash='0df99c23';
-let baseCatalog=null, baseCatalogHash='', scheduledCatalog=null, saleApplied=false, saleBlocked=false, saleLoadError='';
+
+let baseCatalog=null,baseCatalogHash='',scheduledCatalog=null,saleApplied=false,saleBlocked=false,saleLoadError='';
+let catalogRequest=null,catalogChecking=false,catalogVerified=false,lastCheckAt=0,appliedKey='',baseProduction=false;
+const catalogNotice=document.getElementById('catalogNotice');
 function catalogHash(t){let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return (h>>>0).toString(16).padStart(8,'0');}
 function selectSaleCatalog(base,hash,reserved,now){
  const active=hash===saleBaseHash&&now>=saleStart;
  if(!active)return {products:base,active:false,blocked:false};
  return {products:reserved,active:true,blocked:!reserved};
 }
-function refreshSaleCatalog(now=Date.now(),force=false){
- if(!baseCatalog)return;
- const state=selectSaleCatalog(baseCatalog,baseCatalogHash,scheduledCatalog,now);
- if(!force&&state.active===saleApplied&&state.blocked===saleBlocked)return;
- products=state.products||Object.create(null);saleApplied=state.active;saleBlocked=state.blocked;loaded=!state.blocked;
- catalogStatus=state.blocked?'12/11価格の取得に失敗しました。商品リストを再読込してください。':'商品データ '+Object.keys(products).length.toLocaleString()+'件 読み込み完了'+(saleApplied?'（12/11価格適用）':'');
- loadStatus.textContent=catalogStatus;captureEpoch++;
+function clearCatalogResults(){
+ captureEpoch++;
  scanResult.innerHTML='<div class="result-empty">バーコードを撮影してください</div>';
  manualResult.innerHTML='<div class="result-empty">POSコードを入力して検索してください</div>';
 }
-async function loadCatalog(){
- const id=++loadEpoch;loaded=false;baseCatalog=null;baseCatalogHash='';scheduledCatalog=null;saleApplied=false;saleBlocked=false;saleLoadError='';productionCatalog=false;document.getElementById('testNotice').hidden=false;products=Object.create(null);catalogStatus='商品データを読み込み中...';loadStatus.textContent=catalogStatus;document.getElementById('reloadList').disabled=true;
- captureEpoch++;scanResult.innerHTML='<div class="result-empty">バーコードを撮影してください</div>';manualResult.innerHTML='<div class="result-empty">POSコードを入力して検索してください</div>';
- try{
-  const r=await fetch('./products.tsv',{cache:'no-store'});if(!r.ok)throw Error('商品リストを取得できません');const raw=await r.text();const parsed=parseProductList(raw);if(id!==loadEpoch)return;
-  if(parsed.errors.length||!parsed.count)throw Error(parsed.errors.length?'商品リストに入力エラーがあります':'商品リストが未登録です');
-  const hash=catalogHash(raw);
-  let reserved=null;
-  if(hash===saleBaseHash){
-   try{const res=await fetch('./products-20261211.tsv',{cache:'no-store'});if(!res.ok)throw Error('予約リスト取得失敗');const text=await res.text();const data=parseProductList(text);if(data.errors.length||data.count!==5214||!text.startsWith('POSコード\t商品名\t税込価格\n')||catalogHash(text.split('\n').slice(1).join('\n'))!==saleExpectedHash)throw Error('予約リスト検証失敗');reserved=data.products;}
-   catch(e){if(id!==loadEpoch)return;saleLoadError=e.message;}
+function setCatalogNotice(message,error=false){
+ catalogNotice.textContent=message;catalogNotice.classList.toggle('catalog-error',error);
+}
+function refreshSaleCatalog(now=Date.now(),force=false){
+ if(!baseCatalog||!catalogVerified||catalogChecking)return;
+ const state=selectSaleCatalog(baseCatalog,baseCatalogHash,scheduledCatalog,now);
+ const key=baseCatalogHash+':'+state.active+':'+state.blocked;
+ if(!force&&key===appliedKey)return;
+ const changed=key!==appliedKey;
+ products=state.products||Object.create(null);saleApplied=state.active;saleBlocked=state.blocked;loaded=!state.blocked;
+ productionCatalog=baseProduction;
+ document.getElementById('testNotice').hidden=productionCatalog;
+ catalogStatus=state.blocked?'最新の商品リストを取得できません。通信環境を確認して再読込してください。':'商品データ '+Object.keys(products).length.toLocaleString()+'件 読み込み完了'+(saleApplied?'（12/11価格適用）':'');
+ appliedKey=key;
+ if(changed)clearCatalogResults();
+ loadStatus.textContent=catalogStatus;
+ setCatalogNotice(state.blocked?catalogStatus:'商品リスト '+Object.keys(products).length.toLocaleString()+'件・最新確認済み',state.blocked);
+}
+async function fetchCatalogText(path,signal){
+ const r=await fetch(path,{cache:'no-store',signal});
+ if(!r.ok)throw Error('商品リスト取得失敗');
+ return r.text();
+}
+function loadCatalog(){
+ if(catalogRequest)return catalogRequest;
+ lastCheckAt=Date.now();catalogChecking=true;loaded=false;
+ document.body.classList.add('catalog-checking');
+ document.getElementById('reloadList').disabled=true;
+ catalogStatus='最新の商品リストを確認中...';setCatalogNotice(catalogStatus);loadStatus.textContent=catalogStatus;
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),15000);
+ catalogRequest=(async()=>{
+  try{
+   const raw=await fetchCatalogText('./products.tsv',controller.signal);
+   const parsed=parseProductList(raw);
+   if(parsed.errors.length||!parsed.count)throw Error('商品リスト検証失敗');
+   const hash=catalogHash(raw);
+   let reserved=null;let warning='';
+   if(hash===saleBaseHash){
+    try{
+     const text=await fetchCatalogText('./products-20261211.tsv',controller.signal);
+     const data=parseProductList(text);
+     if(data.errors.length||data.count!==5214||!text.startsWith('POSコード\t商品名\t税込価格\n')||catalogHash(text.split('\n').slice(1).join('\n'))!==saleExpectedHash)throw Error('予約リスト検証失敗');
+     reserved=data.products;
+    }catch(e){warning=e.message;}
+   }
+   baseCatalog=parsed.products;baseCatalogHash=hash;scheduledCatalog=reserved;
+   baseProduction=/^POSコード\t商品名\t税込価格\s*$/.test(raw.replace(/^\uFEFF/,'').split(/\r?\n/)[0]);
+   saleLoadError=warning;catalogVerified=true;catalogChecking=false;
+   refreshSaleCatalog(Date.now(),true);
+   if(warning&&!saleApplied)setCatalogNotice('予約データ未取得：再読込してください',true);
+  }catch(e){
+   catalogChecking=false;catalogVerified=false;loaded=false;products=Object.create(null);appliedKey='';
+   catalogStatus='最新価格を確認できません。通信環境を確認して再読込してください。';
+   clearCatalogResults();setCatalogNotice(catalogStatus,true);loadStatus.textContent=catalogStatus;
+  }finally{
+   clearTimeout(timeout);catalogChecking=false;catalogRequest=null;
+   document.body.classList.remove('catalog-checking');
+   document.getElementById('reloadList').disabled=false;
   }
-  if(id!==loadEpoch)return;
-  productionCatalog=/^POSコード\t商品名\t税込価格\s*$/.test(raw.replace(/^\uFEFF/,'').split(/\r?\n/)[0]);document.getElementById('testNotice').hidden=productionCatalog;
-  baseCatalog=parsed.products;baseCatalogHash=hash;scheduledCatalog=reserved;refreshSaleCatalog(Date.now(),true);
-  if(saleLoadError&&!saleApplied)loadStatus.textContent=catalogStatus+' / 12/11予約データ未取得：再読込してください';
- }catch(e){if(id!==loadEpoch)return;loaded=false;catalogStatus='データ読込エラー：'+e.message;}
- finally{if(id===loadEpoch){if(!saleLoadError||saleApplied)loadStatus.textContent=catalogStatus;document.getElementById('reloadList').disabled=false;}}
+ })();
+ return catalogRequest;
+}
+function checkOnResume(force=false){
+ if(document.hidden)return;
+ if(catalogRequest)return catalogRequest;
+ if(!force&&Date.now()-lastCheckAt<1200)return;
+ return loadCatalog();
 }
 document.getElementById('reloadList').addEventListener('click',loadCatalog);
 function scrollToResult(el){requestAnimationFrame(()=>el.scrollIntoView({behavior:'smooth',block:'start'}))}
 function displayProduct(value,target){
  refreshSaleCatalog();
+ if(catalogChecking)return;
  const pos=String(value||'').trim().normalize('NFKC');
  if(!/^\d{13}$/.test(pos)){target.innerHTML='<div class="result-empty">POSコードを13桁で入力してください</div>';scrollToResult(target);return}
  if(!loaded){target.textContent=catalogStatus;scrollToResult(target);return}
@@ -208,7 +258,8 @@ async function captureBarcode(){
    try{result=await captureReader.decodeFromImageUrl(imageUrl)}
    catch(e){lastError=e;if(attempt<2)await new Promise(resolve=>setTimeout(resolve,120))}
   }
-  if(id!==captureEpoch)return;
+  if(catalogRequest)await catalogRequest;
+  if(id!==captureEpoch||!loaded)return;
   if(result){
    cameraBox.classList.add('scan-success');displayProduct(result.text,scanResult);
    loadStatus.textContent='読み取り成功：'+result.text;
@@ -276,10 +327,11 @@ document.getElementById('showAppQr').addEventListener('click',()=>{
 
 document.getElementById('manualBarcode').addEventListener('input',e=>{e.target.value=e.target.value.normalize('NFKC').replace(/\D/g,'').slice(0,13)});
 addEventListener('pagehide',stopScanner);
-addEventListener('pageshow',e=>{if(e.persisted){loadCatalog();startScanner();}});
+addEventListener('pageshow',e=>{if(e.persisted){checkOnResume(true);startScanner();}});
 setInterval(()=>refreshSaleCatalog(),1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSaleCatalog();});
-window.addEventListener('focus',()=>refreshSaleCatalog());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkOnResume(true);});
+window.addEventListener('focus',()=>checkOnResume());
+window.addEventListener('online',()=>checkOnResume(true));
 loadCatalog();startScanner();
 </script>
 </body></html>
