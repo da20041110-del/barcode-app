@@ -9,19 +9,19 @@
   "theme_color": "#182b46",
   "icons": [
     {
-      "src": "price-icon-192.png",
+      "src": "price-icon-192-rose.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "price-icon-512.png",
+      "src": "price-icon-512-rose.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "price-icon.svg",
+      "src": "price-icon.svg?v=2",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
