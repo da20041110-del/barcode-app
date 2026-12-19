@@ -13,7 +13,7 @@
 <style>
 :root{--ink:#272522;--muted:#77716b;--line:#e6e1db;--paper:#fff;--bg:#f7f5f2;--accent:#9b7659;--accent-dark:#76563f}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
-header{padding:22px 16px 14px;text-align:center}h1{font-size:23px;letter-spacing:.05em;margin:0;font-weight:750}.subtitle{font-size:12px;color:var(--muted);margin-top:5px}
+header{padding:22px 16px 14px;text-align:center}h1{font-size:23px;letter-spacing:.05em;margin:0;font-weight:750}.subtitle{font-size:12px;color:var(--muted);margin-top:5px}.catalog-effective{font-size:11px;margin-inline-start:8px;white-space:nowrap}
 .tabs{display:flex;gap:7px;max-width:560px;margin:0 auto 14px;padding:0 14px}.tab{flex:1;border:1px solid var(--line);background:#fff;color:var(--ink);padding:12px 5px;border-radius:11px;font-size:14px;font-weight:700}.tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
 main{max-width:560px;margin:0 auto;padding:0 14px 30px}.panel{display:none}.panel.active{display:block}
 .scan-card,.result-card,.map-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 3px 14px #2b20100a}
@@ -48,7 +48,7 @@ footer{text-align:center;font-size:11px;color:#999189;padding:16px 10px 24px;pos
 <script src="./catalog-parser.js"></script><style>.test-notice{max-width:532px;margin:0 auto 12px;padding:8px 12px;text-align:center;background:#fff3cd;color:#795000;border:1px solid #ead28b;border-radius:8px;font-size:12px;font-weight:700}.price-value{font-size:30px;font-weight:800;color:var(--accent-dark);margin-top:4px}.price-label{font-size:12px;color:var(--muted);margin-top:12px}.reload-list{font-size:12px;color:var(--muted);border:0;background:none;text-decoration:underline;padding:8px;touch-action:manipulation}.scan-action{flex:1;min-width:0}.manual input{touch-action:manipulation}.catalog-notice{margin:0 auto 10px;max-width:532px;padding:0 14px;text-align:center;font-size:11px;color:var(--muted)}.catalog-notice.catalog-error{color:#a33d36;font-weight:700}.catalog-checking .result-card{visibility:hidden}</style><script defer src="../acc-visit.js?v=3" data-app="price" data-root="/barcode-app/378/"></script>
 </head>
 <body>
-<header><h1>価格検索アプリ</h1><div class="subtitle">店舗番号 378</div></header>
+<header><h1>価格検索アプリ</h1><div class="subtitle">店舗番号 378 <small class="catalog-effective">12/18適用</small></div></header>
 <nav class="tabs" aria-label="画面切替">
 <button class="tab active" id="scanTab" type="button">バーコード</button>
 <button class="tab" id="manualTab" type="button">手入力</button>
