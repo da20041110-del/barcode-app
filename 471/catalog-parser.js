@@ -11,8 +11,9 @@ function parseProductList(text) {
     const c=lines[i].split('\t').map(x=>x.trim());
     if(c.length!==5){errors.push(i+1+'行目: 5列が必要です');continue}
     const [pos,name,o,s,r]=c;
-    const original=int(o),sale=int(s),offRate=int(r);
-    if(!/^\d{13}$/.test(pos)||!name||![original,sale,offRate].every(Number.isSafeInteger)||original>99999999||sale<1||sale>original||offRate<0||offRate>=100||(sale===original)!==(offRate===0)){
+    const original=o==="未確認"?null:int(o),sale=int(s),offRate=int(r);
+    if(!/^\d{13}$/.test(pos)||!name||![sale,offRate].every(Number.isSafeInteger)||sale<1||sale>99999999||offRate<0||offRate>=100||
+      (original===null?offRate===0:(!Number.isSafeInteger(original)||original>99999999||sale>original||(sale===original)!==(offRate===0)))){
       errors.push(i+1+'行目: POS・商品名・価格・OFF率を確認してください');continue;
     }
     if(Object.hasOwn(result,pos)){errors.push(i+1+'行目: POS重複');continue}
