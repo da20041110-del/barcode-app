@@ -45,7 +45,7 @@ footer{text-align:center;font-size:11px;color:#999189;padding:16px 10px 24px;pos
 .share-url{font-size:11px;color:var(--muted);overflow-wrap:anywhere;margin-top:10px}
 @media(max-width:380px){#interactive{height:230px}.floor-chip{font-size:18px;min-width:50px}.key{padding:12px 6px}}
 </style>
-<meta name="apple-mobile-web-app-title" content="SALE価格確認アプリ"><script src="./catalog-parser.js?v=1"></script><style>.test-notice{max-width:532px;margin:0 auto 12px;padding:8px 12px;text-align:center;background:#fff3cd;color:#795000;border:1px solid #ead28b;border-radius:8px;font-size:12px;font-weight:700}.price-value{font-size:30px;font-weight:800;color:var(--accent-dark);margin-top:4px}.price-label{font-size:12px;color:var(--muted);margin-top:12px}.reload-list{font-size:12px;color:var(--muted);border:0;background:none;text-decoration:underline;padding:8px;touch-action:manipulation}.scan-action{flex:1;min-width:0}.manual input{touch-action:manipulation}.catalog-notice{margin:0 auto 10px;max-width:532px;padding:0 14px;text-align:center;font-size:11px;color:var(--muted)}.catalog-notice.catalog-error{color:#a33d36;font-weight:700}.catalog-checking .result-card{visibility:hidden}</style><script defer src="../acc-visit.js?v=3" data-app="price" data-root="/barcode-app/471/"></script>
+<meta name="apple-mobile-web-app-title" content="SALE価格確認アプリ"><script src="./catalog-parser.js?v=2"></script><style>.test-notice{max-width:532px;margin:0 auto 12px;padding:8px 12px;text-align:center;background:#fff3cd;color:#795000;border:1px solid #ead28b;border-radius:8px;font-size:12px;font-weight:700}.price-value{font-size:30px;font-weight:800;color:var(--accent-dark);margin-top:4px}.price-label{font-size:12px;color:var(--muted);margin-top:12px}.reload-list{font-size:12px;color:var(--muted);border:0;background:none;text-decoration:underline;padding:8px;touch-action:manipulation}.scan-action{flex:1;min-width:0}.manual input{touch-action:manipulation}.catalog-notice{margin:0 auto 10px;max-width:532px;padding:0 14px;text-align:center;font-size:11px;color:var(--muted)}.catalog-notice.catalog-error{color:#a33d36;font-weight:700}.catalog-checking .result-card{visibility:hidden}</style><script defer src="../acc-visit.js?v=3" data-app="price" data-root="/barcode-app/471/"></script>
 <style>
 .sale-prices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px}.sale-field{min-width:0;border-radius:12px;background:#f7f5f2;padding:12px}.sale-field .price-label{margin-top:0;font-weight:700}.sale-field .price-value{font-size:clamp(20px,5vw,26px);overflow-wrap:anywhere;color:var(--ink)}.off-field{text-align:center;background:#f9e9e9}.off-field .price-value{color:#a62e39}.sale-field-main{grid-column:1/-1;background:#fff2f0;border:1px solid #edc9c8}.sale-field-main .price-value{font-size:clamp(29px,8vw,40px);color:#a62e39}.exclusion-note{text-align:center;font-size:12px;color:var(--muted);margin:8px 0}.notfound{font-size:20px}
 </style>
@@ -177,7 +177,7 @@ function displayProduct(value,target){
   box.append(title,price);prices.append(box);
  };
  const yen=n=>n.toLocaleString('ja-JP')+'円';
- addPrice('元上代（税込）',yen(item.original),'original-field');
+ addPrice('元上代（税込）',item.original===null?'未確認':yen(item.original),'original-field');
  addPrice('OFF率',item.offRate+'%','off-field');
  addPrice('セール価格（税込）',yen(item.sale),'sale-field-main');
  target.replaceChildren(name,posLine,prices);
